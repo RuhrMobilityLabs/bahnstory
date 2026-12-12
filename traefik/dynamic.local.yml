@@ -1,0 +1,28 @@
+# Local variant of dynamic.yml: plain HTTP on the "web" entrypoint, no TLS/HSTS.
+http:
+  routers:
+    bahnstory-api:
+      rule: "PathPrefix(`/api`)"
+      entryPoints: [web]
+      service: bahnstory
+      middlewares: [api-ratelimit, api-body-limit]
+    bahnstory:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [web]
+      service: bahnstory
+
+  services:
+    bahnstory:
+      loadBalancer:
+        servers:
+          - url: "http://app:8080"
+
+  middlewares:
+    api-ratelimit:
+      rateLimit:
+        average: 20
+        period: 1s
+        burst: 50
+    api-body-limit:
+      buffering:
+        maxRequestBodyBytes: 65536

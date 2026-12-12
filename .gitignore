@@ -1,0 +1,13 @@
+node_modules/
+frontend/dist/
+backend/target/
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+.env
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+# Host-specific deployment overlay (kept local)
+compose.unimo.yaml

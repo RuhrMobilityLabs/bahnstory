@@ -1,0 +1,53 @@
+# Traefik dynamic configuration (file provider, no Docker socket needed).
+# See docs/deployment.md and docs/plan/06-security-and-privacy.md.
+http:
+  routers:
+    # More specific rule => higher priority than the catch-all router below.
+    bahnstory-api:
+      rule: "PathPrefix(`/api`)"
+      entryPoints: [websecure]
+      service: bahnstory
+      middlewares: [security-headers, api-ratelimit, api-body-limit]
+      tls:
+        certResolver: le
+    bahnstory:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [websecure]
+      service: bahnstory
+      middlewares: [security-headers]
+      tls:
+        certResolver: le
+
+  services:
+    bahnstory:
+      loadBalancer:
+        servers:
+          - url: "http://app:8080"
+        healthCheck:
+          path: /api/health
+          interval: 30s
+          timeout: 5s
+
+  middlewares:
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: no-referrer
+        # CSP, Permissions-Policy etc. are set by the app itself.
+    api-ratelimit:
+      rateLimit:
+        average: 20
+        period: 1s
+        burst: 50
+    api-body-limit:
+      buffering:
+        maxRequestBodyBytes: 65536
+
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      sniStrict: true

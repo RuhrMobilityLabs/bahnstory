@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-label="Bahnstory">
+  <style>.w{fill:#151515}@media (prefers-color-scheme:dark){.w{fill:#F1F0EC}}</style>
+  <rect width="64" height="64" rx="14" fill="#151515"/>
+  <path fill="#FF5A1F" d="M22 11H42A9 9 0 0 1 51 20V35A9 9 0 0 1 42 44H31L19 53L21.5 44H22A9 9 0 0 1 13 35V20A9 9 0 0 1 22 11Z"/>
+  <rect x="19" y="17" width="11" height="10" rx="2.5" fill="#151515"/>
+  <rect x="34" y="17" width="11" height="10" rx="2.5" fill="#151515"/>
+  <circle cx="22.5" cy="36" r="2.5" fill="#151515"/>
+  <circle cx="41.5" cy="36" r="2.5" fill="#151515"/>
+  <text class="w" x="78" y="47" textLength="198" lengthAdjust="spacingAndGlyphs" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="44">Bahn<tspan fill="#FF5A1F">story</tspan></text>
+</svg>

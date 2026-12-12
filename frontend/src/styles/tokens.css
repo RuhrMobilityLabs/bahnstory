@@ -1,0 +1,58 @@
+/* Design tokens – from docs/plan/original/Bahnstory-Design-System.md (§3–§5).
+   Contrast notes: text ≥ 4.5:1, UI boundaries (inputs, chips) ≥ 3:1 (WCAG 1.4.11). */
+
+:root {
+  color-scheme: light dark;
+
+  --bs-bg: #f6f5f2;
+  --bs-surface: #ffffff;
+  --bs-surface-soft: #efeee9;
+  --bs-line: #e2e0da;
+  /* boundary of interactive controls: 3.5:1 on surface */
+  --bs-field-border: #8a8a90;
+  --bs-ink: #151515;
+  --bs-ink-muted: #5f5f66;
+  --bs-signal: #ff5a1f;
+  --bs-signal-text: #c63a05;
+  --bs-on-signal: #151515;
+  --bs-good: #3a3f9a;
+  --bs-on-good: #ffffff;
+  --bs-sun: #f2b705;
+  --bs-danger: #b3261e;
+  --bs-danger-text: #b3261e;
+  --bs-ok: #1b7a4b;
+  --bs-sev: #e09a00;
+
+  --bs-font-text: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-font-display: "Barlow Condensed", "Arial Narrow", "Barlow", system-ui, sans-serif;
+
+  --bs-radius-input: 10px;
+  --bs-radius-button: 12px;
+  --bs-radius-tile: 14px;
+  --bs-radius-card: 18px;
+  --bs-radius-pill: 999px;
+
+  --bs-page-max: 760px;
+  --bs-page-pad: 16px;
+  --bs-header-h: 60px;
+  --bs-focus: 3px solid var(--bs-good);
+  --bs-shadow-float: 0 8px 24px rgb(0 0 0 / 0.18);
+  --bs-ease: 180ms ease-out;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bs-bg: #121316;
+    --bs-surface: #1c1d22;
+    --bs-surface-soft: #24252b;
+    --bs-line: #2e2f36;
+    --bs-field-border: #74757e;
+    --bs-ink: #f1f0ec;
+    --bs-ink-muted: #a8a8b1;
+    --bs-signal-text: #ff8a5c;
+    --bs-good: #9aa0ff;
+    --bs-on-good: #121316;
+    --bs-danger-text: #ffb4ab;
+    --bs-shadow-float: 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+}

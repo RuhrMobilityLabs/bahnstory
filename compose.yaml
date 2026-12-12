@@ -1,0 +1,88 @@
+# Production: Traefik (TLS via Let's Encrypt) in front of the app.
+# Usage: cp .env.example .env && edit .env && docker compose up -d --build
+name: bahnstory
+
+services:
+  traefik:
+    image: docker.io/library/traefik:v3.6
+    restart: unless-stopped
+    command:
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls.certresolver=le
+      - --entrypoints.websecure.http.tls.domains[0].main=${BAHNSTORY_DOMAIN:?set BAHNSTORY_DOMAIN in .env}
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+      # privacy: no access log (client IPs), no telemetry or update checks
+      - --accesslog=false
+      - --log.level=WARN
+      - --global.sendanonymoususage=false
+      - --global.checknewversion=false
+      - --api.dashboard=false
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro,z
+      - letsencrypt:/letsencrypt
+    # Hardened: read-only root FS, only the capability to bind ports 80/443.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - web
+    depends_on:
+      - app
+
+  app:
+    build: .
+    image: bahnstory:latest
+    restart: unless-stopped
+    environment:
+      BAHNSTORY_TRUST_PROXY: "true"
+      BAHNSTORY_OPERATOR_NAME: ${BAHNSTORY_OPERATOR_NAME:-}
+      BAHNSTORY_OPERATOR_ADDRESS: ${BAHNSTORY_OPERATOR_ADDRESS:-}
+      BAHNSTORY_OPERATOR_EMAIL: ${BAHNSTORY_OPERATOR_EMAIL:-}
+      BAHNSTORY_OPERATOR_PHONE: ${BAHNSTORY_OPERATOR_PHONE:-}
+      BAHNSTORY_ADMIN_TOKEN: ${BAHNSTORY_ADMIN_TOKEN:-}
+      BAHNSTORY_SECRET: ${BAHNSTORY_SECRET:-}
+      BAHNSTORY_CAPTCHA_MAX_NUMBER: ${BAHNSTORY_CAPTCHA_MAX_NUMBER:-150000}
+      BAHNSTORY_FLAG_HIDE_THRESHOLD: ${BAHNSTORY_FLAG_HIDE_THRESHOLD:-5}
+    volumes:
+      - bahnstory-data:/data
+    # The app is reachable only through Traefik (no published port), which is why
+    # BAHNSTORY_TRUST_PROXY=true is safe here.
+    expose:
+      - "8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - web
+
+# IPv6 enabled on the network so that IPv6 visitors keep their own address at Traefik
+# instead of all appearing as the bridge gateway (which would make them share one
+# rate-limit bucket). Requires IPv6 on the host; see docs/deployment.md.
+networks:
+  web:
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+        - subnet: fd42:ba5e:5707::/64
+
+volumes:
+  bahnstory-data:
+  letsencrypt:
