@@ -465,9 +465,30 @@ async fn pdf_report() {
     assert_eq!(empty_status, StatusCode::OK, "empty report renders");
     for i in 0..3 {
         let mut story = problem();
-        story["comment"] = json!(format!("Kommentar {i}: {}", "Der Zug stand lange vor dem Bahnhof. ".repeat(8)));
+        story["comment"] = json!(format!("Kommentar {i}: {}\n\nZweiter Absatz.", "Der Zug stand lange vor dem Bahnhof. ".repeat(8)));
         app.create(story, "198.51.100.22").await;
     }
+    // full details, no comment, did not travel
+    let mut story = problem();
+    story["comment"] = json!("");
+    story["refund"] = json!("claimed");
+    story["details"] = json!({
+        "planned": { "start": "07:40", "end": "08:35", "legs": [
+            { "mode": "regional", "line": "RE 5", "from": "Köln Hbf", "departure": "07:58", "to": "Bonn Hbf", "arrival": "08:20", "status": "cancelled" },
+            { "mode": "bus", "line": "Bus 610", "from": "Bonn Hbf", "departure": "08:25", "to": "Poppelsdorf", "arrival": "08:31" }
+        ]},
+        "actual": { "end": "09:20", "legs": [
+            { "mode": "rail_replacement", "line": "SEV RE 5", "from": "Köln Hbf", "departure": "08:15", "to": "Bonn Hbf", "arrival": "09:06" },
+            { "mode": "walk", "from": "Bonn Hbf", "departure": "09:06", "to": "Poppelsdorf", "arrival": "09:20" }
+        ]}
+    });
+    app.create(story, "198.51.100.22").await;
+    let mut story = problem();
+    story["alternatives"] = json!(["none"]);
+    story["actual_arrival"] = json!(null);
+    story["cost_effect"] = json!("same");
+    story["cost_amount_cents"] = json!(null);
+    app.create(story, "198.51.100.22").await;
     app.create(positive(), "198.51.100.22").await;
     let response = app.call(Method::GET, "/api/report.pdf?place=Bonn", None, &[]).await;
     assert_eq!(response.status(), StatusCode::OK);

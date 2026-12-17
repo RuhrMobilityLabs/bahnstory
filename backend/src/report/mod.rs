@@ -5,4 +5,4 @@ pub mod format;
 mod pdf;
 
 pub use aggregate::{Aggregate, compute, line_min_mentions};
-pub use pdf::{CompactEntry, ReportInput, load_input, render};
+pub use pdf::{CompactEntry, ProblemEntry, ReportInput, load_input, render};

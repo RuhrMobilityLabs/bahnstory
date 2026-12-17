@@ -110,8 +110,9 @@ export function Privacy() {
 
       <h2>Statistik und PDF-Bericht</h2>
       <p>
-        Die Statistik und der PDF-Bericht werden aus den öffentlichen Storys berechnet. Der Bericht enthält Kommentare in gekürzter
-        Form. Wer einen Bericht herunterlädt, behält diese Kopie auch dann, wenn eine Story später gelöscht wird.
+        Die Statistik und der PDF-Bericht werden aus den öffentlichen Storys berechnet. Der Bericht enthält die Problem-Storys mit
+        allen Angaben und vollständigem Kommentar, Lichtblicke in gekürzter Form. Wer einen Bericht herunterlädt, behält diese Kopie
+        auch dann, wenn eine Story später gelöscht wird.
       </p>
 
       <h2>Speicher auf deinem Gerät</h2>

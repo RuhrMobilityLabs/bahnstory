@@ -92,8 +92,8 @@ Format: context → decision → consequences. Status of all: **accepted** (2026
   - The binary is larger, by roughly 15 MB.
   - Rendering is CPU-heavy, so it has its own rate limit, at most 2 renders in parallel
     and a 10-minute cache per filter and data version.
-  - Comments in the PDF are capped (600 problems, 300 positive stories), and the PDF says
-    so.
+  - Stories in the PDF are capped (600 problem stories with all details, 300 positive
+    stories), and the PDF says so.
   - The PDF is German only.
 
 ## ADR-010 Optional details as JSON plus computed columns

@@ -95,10 +95,14 @@ the PDF.
   - P5 places.
   - P6 lines and cancellations.
   - P7 positive stories.
-  - P8 comments.
-  - P9 compact two-column format (7 pt, text cut at 180 characters on a word boundary).
-- Scaling (P0.2): tables are top-N, and comments are limited to the newest 600
-  (problems) and 300 (positive stories), with a note on how many there are in total.
+  - P8 reported problems: every problem story (with or without a comment), newest travel
+    date first, with all details: route, date, means of transport and line, planned and
+    actual times, travel/door-to-door/ride/wait times, reasons, alternatives, costs,
+    refund, planned and actual connections (legs) and the full comment.
+  - P9 compact two-column format for positive stories (7 pt, text cut at 180 characters
+    on a word boundary).
+- Scaling (P0.2): tables are top-N, and the report lists at most the newest 600 problem
+  stories and 300 positive stories, with a note on how many there are in total.
 - Protection: own rate limit (10 per 10 min, burst 3), at most 2 renders at a time, each
   in `spawn_blocking`. The result is cached per filter and data version for 10 min.
 - The report is German only. The UI says so in English mode.

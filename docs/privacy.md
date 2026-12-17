@@ -16,7 +16,7 @@ Design details: [plan/06-security-and-privacy.md](plan/06-security-and-privacy.m
 | Used captcha signatures | SQLite | ≤ 10 minutes | Art. 6 (1) (f) |
 | Edit tokens, drafts, language choice | Visitor's `localStorage` | Until the visitor clears it | § 25 (2) no. 2 TDDDG (strictly necessary) – no consent needed |
 | Admin token | Operator's `sessionStorage` (moderation page) | Until the tab is closed | Not visitor data |
-| PDF reports | Downloaded by visitors | Outside our control | Contain public story content (comments shortened); stories deleted later remain in downloaded copies – the privacy notice says so |
+| PDF reports | Downloaded by visitors | Outside our control | Contain public story content (problem stories with all details and full comments, positive stories shortened); stories deleted later remain in downloaded copies – the privacy notice says so |
 | Request logs | stdout | As configured in your log driver | Method, path (ids redacted), status, duration – no personal data |
 
 Not used: cookies, analytics, fingerprinting, third-party fonts/scripts/CDNs, external

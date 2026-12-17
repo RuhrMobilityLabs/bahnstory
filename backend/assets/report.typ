@@ -92,6 +92,49 @@
   })
 }
 
+// One problem story with all details (P8).
+#let problem(e) = block(breakable: false, width: 100%, below: 16pt, {
+  grid(
+    columns: (1fr, auto),
+    column-gutter: 6pt,
+    text(weight: 700, size: 10pt, e.date + " · " + e.route),
+    text(weight: 700, size: 10pt, fill: signal-text, e.tag),
+  )
+  v(-2pt)
+  line(length: 100%, stroke: 0.8pt + ink)
+  v(-2pt)
+  set text(size: 8.3pt)
+  let facts(pairs) = grid(
+    columns: (27mm, 1fr),
+    column-gutter: 5pt,
+    row-gutter: 4pt,
+    ..pairs.map(((label, value)) => (text(fill: muted, label), value)).flatten(),
+  )
+  let journey(title, lines) = if lines.len() > 0 {
+    block(below: 4pt, text(weight: 600, title))
+    list(marker: text(fill: signal)[›], spacing: 4pt, body-indent: 4pt, ..lines)
+  }
+  grid(columns: (1fr, 1fr), column-gutter: 6mm, facts(e.times), facts(e.outcome))
+  if e.planned.len() > 0 or e.actual.len() > 0 {
+    v(3pt)
+    grid(
+      columns: (1fr, 1fr),
+      column-gutter: 6mm,
+      journey([Verbindungen geplant], e.planned),
+      journey([Verbindungen tatsächlich], e.actual),
+    )
+  }
+  if e.comment.len() > 0 {
+    v(3pt)
+    block(width: 100%, inset: (left: 6pt, y: 2pt), stroke: (left: 1.5pt + signal), {
+      set par(leading: 0.55em, spacing: 0.8em)
+      for p in e.comment { par(p) }
+    })
+  }
+  v(1pt)
+  text(size: 7.5pt, fill: muted, e.entered)
+})
+
 #let note(content) = if content != "" { text(size: 8pt, fill: muted, content) }
 
 // ---------------------------------------------------------------- P1 title page
@@ -258,14 +301,14 @@ Die #data.places.len() Orte mit der größten Gesamtverspätung (Start- und Ziel
 #v(2pt)
 #compact(data.positives.entries)
 
-// ---------------------------------------------------------------- P8 comments
+// ---------------------------------------------------------------- P8 problem stories
 
 #pagebreak(weak: true)
-= Kommentare
+= Gemeldete Probleme
 
-Kommentare zu Problemen, neueste zuerst. Texte sind nach 180 Zeichen gekürzt.
+Alle Problem-Storys mit ihren Angaben und dem vollständigen Kommentar, nach Reisedatum sortiert (neueste zuerst).
 #v(2pt)
-#note(data.comments.note)
+#note(data.problems.note)
 #v(4pt)
-#compact(data.comments.entries)
+#for e in data.problems.entries { problem(e) }
 ]

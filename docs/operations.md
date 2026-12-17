@@ -78,8 +78,9 @@ report with the selected filters on the server. Notes:
 - Rendering takes about 0.2–2 s, depending on the number of stories. At most 2 renders
   run at the same time. The result is cached for 10 minutes per filter and stays valid
   until the next change to the data.
-- The report lists at most the newest 600 problem comments and 300 positive stories and
-  says how many there are in total.
+- The report lists at most the newest 600 problem stories (by travel date, with all details
+  and the full comment) and 300 positive stories, and says how many there are in total.
+  With 600 detailed stories and long comments the PDF can reach about 300 pages.
 - Each report states its period and that the data is self-reported. Downloaded PDFs are
   copies: stories deleted later remain in them.
 

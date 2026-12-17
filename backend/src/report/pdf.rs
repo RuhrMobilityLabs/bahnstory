@@ -21,7 +21,10 @@ use typst::{
 use typst_layout::PagedDocument;
 
 use super::{Aggregate, aggregate::GroupStats, format as f};
-use crate::filter::Filter;
+use crate::{
+    filter::Filter,
+    model::{STORY_COLUMNS, Section, Story, StoryRow},
+};
 
 const TEMPLATE: &str = include_str!("../../assets/report.typ");
 const LOGO: &[u8] = include_bytes!("../../assets/logo.svg");
@@ -40,11 +43,30 @@ const FONTS: &[&[u8]] = &[
     include_bytes!("../../assets/fonts/barlow-condensed-latin-ext-700-normal.ttf"),
 ];
 
-/// Newest problem comments and positive stories in the report (P0.2).
-pub const MAX_COMMENTS: i64 = 600;
+/// Newest problem stories (full details) and positive stories in the report (P0.2).
+pub const MAX_PROBLEMS: i64 = 600;
 pub const MAX_POSITIVES: i64 = 300;
 /// Text length in the compact format (P9).
 const COMPACT_TEXT: usize = 180;
+
+/// One problem story with all its details, formatted for the report (P8).
+#[derive(Debug, Clone, Serialize)]
+pub struct ProblemEntry {
+    pub date: String,
+    pub route: String,
+    /// Short summary in the header, e.g. `+47 min · SEV`.
+    pub tag: String,
+    /// Label/value pairs: route and times (left column) ...
+    pub times: Vec<(String, String)>,
+    /// ... and what happened, costs and refund (right column).
+    pub outcome: Vec<(String, String)>,
+    /// Planned and actual journey (optional details); empty lists when not given.
+    pub planned: Vec<String>,
+    pub actual: Vec<String>,
+    /// Comment paragraphs (full text).
+    pub comment: Vec<String>,
+    pub entered: String,
+}
 
 /// One entry in the compact two-column format (P9).
 #[derive(Debug, Clone, Serialize)]
@@ -59,8 +81,8 @@ pub struct CompactEntry {
 pub struct ReportInput {
     pub aggregate: Aggregate,
     pub filter: Filter,
-    pub comments: Vec<CompactEntry>,
-    pub comments_total: i64,
+    pub problems: Vec<ProblemEntry>,
+    pub problems_total: i64,
     pub positives: Vec<CompactEntry>,
     pub positives_total: i64,
     /// First and last travel date of the matching stories.
@@ -74,80 +96,242 @@ struct CompactRow {
     travel_date: String,
     origin: String,
     destination: String,
-    delay_minutes: Option<i64>,
-    reasons: String,
-    alternatives: String,
     tags: String,
     comment: String,
 }
 
-/// Load comments, positive stories and the date range for the report.
+/// Load problem stories, positive stories and the date range for the report.
 pub async fn load_input(pool: &SqlitePool, filter: &Filter, aggregate: Aggregate, generated: String) -> sqlx::Result<ReportInput> {
-    let compact = |kind: &'static str, limit: i64| {
-        let mut sql = QueryBuilder::<Sqlite>::new(
-            "SELECT travel_date, origin, destination, delay_minutes, reasons, alternatives, tags, comment
-             FROM stories WHERE hidden = 0 AND comment <> '' AND kind = ",
-        );
-        sql.push_bind(kind);
-        filter.push_sql(&mut sql);
-        sql.push(" ORDER BY created_at DESC, id DESC LIMIT ").push_bind(limit);
-        sql
-    };
-    let count = |kind: &'static str| {
-        let mut sql = QueryBuilder::<Sqlite>::new("SELECT COUNT(*) FROM stories WHERE hidden = 0 AND comment <> '' AND kind = ");
-        sql.push_bind(kind);
-        filter.push_sql(&mut sql);
-        sql
-    };
-    let comments: Vec<CompactRow> = compact("problem", MAX_COMMENTS).build_query_as().fetch_all(pool).await?;
-    let positives: Vec<CompactRow> = compact("positive", MAX_POSITIVES).build_query_as().fetch_all(pool).await?;
-    let comments_total: i64 = count("problem").build_query_scalar().fetch_one(pool).await?;
-    let positives_total: i64 = count("positive").build_query_scalar().fetch_one(pool).await?;
+    let mut sql = QueryBuilder::<Sqlite>::new(format!("SELECT {STORY_COLUMNS} FROM stories WHERE hidden = 0 AND kind = 'problem'"));
+    filter.push_sql(&mut sql);
+    sql.push(" ORDER BY travel_date DESC, planned_departure DESC, created_at DESC, id DESC LIMIT ").push_bind(MAX_PROBLEMS);
+    let problems: Vec<StoryRow> = sql.build_query_as().fetch_all(pool).await?;
+    let mut count = QueryBuilder::<Sqlite>::new("SELECT COUNT(*) FROM stories WHERE hidden = 0 AND kind = 'problem'");
+    filter.push_sql(&mut count);
+    let problems_total: i64 = count.build_query_scalar().fetch_one(pool).await?;
+
+    let mut sql = QueryBuilder::<Sqlite>::new(
+        "SELECT travel_date, origin, destination, tags, comment
+         FROM stories WHERE hidden = 0 AND comment <> '' AND kind = 'positive'",
+    );
+    filter.push_sql(&mut sql);
+    sql.push(" ORDER BY created_at DESC, id DESC LIMIT ").push_bind(MAX_POSITIVES);
+    let positives: Vec<CompactRow> = sql.build_query_as().fetch_all(pool).await?;
+    let mut count = QueryBuilder::<Sqlite>::new("SELECT COUNT(*) FROM stories WHERE hidden = 0 AND comment <> '' AND kind = 'positive'");
+    filter.push_sql(&mut count);
+    let positives_total: i64 = count.build_query_scalar().fetch_one(pool).await?;
+
     let mut range = QueryBuilder::<Sqlite>::new("SELECT MIN(travel_date), MAX(travel_date) FROM stories WHERE hidden = 0");
     filter.push_sql(&mut range);
     let (min, max): (Option<String>, Option<String>) = range.build_query_as().fetch_one(pool).await?;
     Ok(ReportInput {
         aggregate,
         filter: filter.clone(),
-        comments: comments.into_iter().map(|r| compact_entry(r, true)).collect(),
-        comments_total,
-        positives: positives.into_iter().map(|r| compact_entry(r, false)).collect(),
+        problems: problems.into_iter().map(|r| problem_entry(Story::from(r))).collect(),
+        problems_total,
+        positives: positives.into_iter().map(compact_entry).collect(),
         positives_total,
         date_range: min.zip(max),
         generated,
     })
 }
 
-fn compact_entry(row: CompactRow, problem: bool) -> CompactEntry {
-    let list = |json: &str| serde_json::from_str::<Vec<String>>(json).unwrap_or_default();
-    let tag = if problem {
-        let reasons = list(&row.reasons);
-        let alternatives = list(&row.alternatives);
-        let mut parts = Vec::new();
-        if alternatives.iter().any(|a| a == "none") {
-            parts.push("nicht gefahren".to_owned());
-        } else if let Some(d) = row.delay_minutes {
-            parts.push(if d > 0 { format!("+{}", f::minutes(d as f64)) } else { "pünktlich".to_owned() });
-        }
-        if alternatives.iter().any(|a| a == "rail_replacement") {
-            parts.push("SEV".into());
-        } else if reasons.iter().any(|r| r == "cancelled" || r == "partial_cancellation") {
-            parts.push("Ausfall".into());
-        }
-        parts.join(" · ")
-    } else {
-        let tags = list(&row.tags);
-        match tags.first() {
-            Some(first) if tags.len() > 1 => format!("{} +{}", tag_label(first), tags.len() - 1),
-            Some(first) => tag_label(first).to_owned(),
-            None => String::new(),
-        }
+/// Header summary of a problem story: delay (or "nicht gefahren") and cancellation/SEV.
+fn problem_tag(delay_minutes: Option<i64>, reasons: &[String], alternatives: &[String]) -> String {
+    let mut parts = Vec::new();
+    if alternatives.iter().any(|a| a == "none") {
+        parts.push("nicht gefahren".to_owned());
+    } else if let Some(d) = delay_minutes {
+        parts.push(if d > 0 { format!("+{}", f::minutes(d as f64)) } else { "pünktlich".to_owned() });
+    }
+    if alternatives.iter().any(|a| a == "rail_replacement") {
+        parts.push("SEV".into());
+    } else if reasons.iter().any(|r| r == "cancelled" || r == "partial_cancellation") {
+        parts.push("Ausfall".into());
+    }
+    parts.join(" · ")
+}
+
+/// Positive story in the compact format (P9).
+fn compact_entry(row: CompactRow) -> CompactEntry {
+    let tags = serde_json::from_str::<Vec<String>>(&row.tags).unwrap_or_default();
+    let tag = match tags.first() {
+        Some(first) if tags.len() > 1 => format!("{} +{}", tag_label(first), tags.len() - 1),
+        Some(first) => tag_label(first).to_owned(),
+        None => String::new(),
     };
     CompactEntry {
         date: f::date(&row.travel_date),
         route: format!("{} › {}", row.origin, row.destination),
         tag,
         text: f::shorten(&row.comment, COMPACT_TEXT),
+    }
+}
+
+/// `planned` / `actual` minutes as `1 h 19 min statt 22 min` (or the one that is known).
+fn compare(planned: Option<i64>, actual: Option<i64>, did_not_travel: bool) -> Option<String> {
+    let m = |v: i64| f::minutes(v as f64);
+    match (planned, actual) {
+        (Some(p), Some(a)) if !did_not_travel => Some(format!("{} statt {}", m(a), m(p))),
+        (Some(p), _) => Some(format!("{} geplant", m(p))),
+        (None, Some(a)) if !did_not_travel => Some(m(a)),
+        _ => None,
+    }
+}
+
+/// One problem story with all details (P8).
+fn problem_entry(story: Story) -> ProblemEntry {
+    let did_not_travel = story.alternatives.iter().any(|a| a == "none");
+    let mut times: Vec<(String, String)> = Vec::new();
+    let mut fact = |label: &str, value: String| times.push((label.to_owned(), value));
+
+    let mode = mode_label(&story.mode);
+    fact("Verkehrsmittel", story.line.as_deref().map_or_else(|| mode.to_owned(), |line| format!("{mode} · {line}")));
+    let planned = match (&story.planned_departure, &story.planned_arrival) {
+        (Some(dep), Some(arr)) => Some(format!("ab {dep} – an {arr}")),
+        (Some(dep), None) => Some(format!("ab {dep}")),
+        (None, Some(arr)) => Some(format!("an {arr}")),
+        (None, None) => None,
+    };
+    if let Some(planned) = planned {
+        fact("Geplant", planned);
+    }
+    if did_not_travel {
+        fact("Tatsächlich", "nicht gefahren".into());
+    } else if let Some(actual) = &story.actual_arrival {
+        let delay = match story.delay_minutes {
+            Some(d) if d > 0 => format!(" (+{})", f::minutes(d as f64)),
+            Some(_) => " (pünktlich)".into(),
+            None => String::new(),
+        };
+        fact("Tatsächlich", format!("an {actual}{delay}"));
+    }
+    if let Some(time) = compare(story.planned_minutes, story.actual_minutes, did_not_travel) {
+        fact("Reisezeit", time);
+    }
+    if let Some(time) = compare(story.door_planned_minutes, story.door_actual_minutes, did_not_travel) {
+        fact("Tür zu Tür", time);
+    }
+    if let Some(time) = compare(story.ride_planned_minutes, story.ride_actual_minutes, did_not_travel) {
+        fact("Nur Fahrt", time);
+    }
+    if let Some(time) = compare(story.wait_planned_minutes, story.wait_actual_minutes, did_not_travel) {
+        fact("Warten/Umsteigen", time);
+    }
+
+    let mut outcome: Vec<(String, String)> = Vec::new();
+    let mut fact = |label: &str, value: String| outcome.push((label.to_owned(), value));
+    let labels = |keys: &[String], label: fn(&str) -> &str| keys.iter().map(|k| label(k)).collect::<Vec<_>>().join(", ");
+    if !story.reasons.is_empty() {
+        fact("Was passiert ist", labels(&story.reasons, reason_label));
+    }
+    if !story.alternatives.is_empty() {
+        fact("Wie es weiterging", labels(&story.alternatives, alternative_label));
+    }
+    let amount = story.cost_amount_cents.map(|c| format!(" ({})", f::money(c))).unwrap_or_default();
+    fact(
+        "Kosten",
+        match story.cost_effect.as_deref() {
+            Some("more") => format!("Hat mehr gekostet{amount}"),
+            Some("less") => format!("Hat weniger gekostet{amount}"),
+            Some("same") => "Keine Mehrkosten".into(),
+            _ => "Keine Angabe".into(),
+        },
+    );
+    fact("Erstattung", story.refund.as_deref().map_or("Keine Angabe", refund_label).to_owned());
+
+    let (planned, actual) = match &story.details {
+        Some(details) => (journey(&details.planned), if did_not_travel { Vec::new() } else { journey(&details.actual) }),
+        None => (Vec::new(), Vec::new()),
+    };
+    let comment = story.comment.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_owned).collect();
+    let entered = format!(
+        "Eingetragen am {}{}",
+        f::date(&story.created_at),
+        if story.updated_at.is_some() { ", zuletzt bearbeitet" } else { "" }
+    );
+    ProblemEntry {
+        date: f::date(&story.date),
+        route: format!("{} › {}", story.origin, story.destination),
+        tag: problem_tag(story.delay_minutes, &story.reasons, &story.alternatives),
+        times,
+        outcome,
+        planned,
+        actual,
+        comment,
+        entered,
+    }
+}
+
+/// Planned or actual journey as lines: start, one line per leg, end (as on the detail page).
+fn journey(section: &Section) -> Vec<String> {
+    let mut lines = Vec::new();
+    if let Some(start) = &section.start {
+        lines.push(format!("Losgegangen {start}"));
+    }
+    for leg in &section.legs {
+        let mode = leg_mode_label(&leg.mode);
+        let name = match leg.line.as_deref() {
+            _ if leg.mode == "walk" => "Fußweg".to_owned(),
+            // "Bus 610" rather than "Bus Bus 610", "SEV RE 5" rather than "SEV (Ersatzbus) SEV RE 5"
+            Some(line) if line.to_lowercase().starts_with(&mode.to_lowercase())
+                || (leg.mode == "rail_replacement" && line.to_lowercase().starts_with("sev")) =>
+            {
+                line.to_owned()
+            }
+            Some(line) => format!("{mode} {line}"),
+            None => mode.to_owned(),
+        };
+        let end = |place: &Option<String>, time: &Option<String>| {
+            [place.as_deref(), time.as_deref()].into_iter().flatten().collect::<Vec<_>>().join(" ")
+        };
+        let (from, to) = (end(&leg.from, &leg.departure), end(&leg.to, &leg.arrival));
+        let route = if from.is_empty() && to.is_empty() {
+            String::new()
+        } else {
+            format!(": {} › {}", if from.is_empty() { "?" } else { &from }, if to.is_empty() { "?" } else { &to })
+        };
+        let status = leg.status.as_deref().map(|s| format!(" · {}", leg_status_label(s))).unwrap_or_default();
+        lines.push(format!("{name}{route}{status}"));
+    }
+    if let Some(end) = &section.end {
+        lines.push(format!("Angekommen {end}"));
+    }
+    lines
+}
+
+fn mode_label(key: &str) -> &str {
+    match key {
+        "long_distance" => "Fernzug",
+        "regional" => "Regionalzug",
+        "sbahn" => "S-Bahn",
+        "subway" => "U-Bahn",
+        "tram" => "Straßenbahn",
+        "bus" => "Bus",
+        "other" => "Anderes",
+        other => other,
+    }
+}
+
+fn leg_mode_label(key: &str) -> &str {
+    match key {
+        "rail_replacement" => "SEV (Ersatzbus)",
+        "taxi" => "Taxi / Fahrdienst",
+        "car" => "Auto",
+        "bicycle" => "Fahrrad",
+        "e_scooter" => "E-Scooter",
+        "walk" => "Zu Fuß",
+        other => mode_label(other),
+    }
+}
+
+fn leg_status_label(key: &str) -> &str {
+    match key {
+        "on_time" => "Pünktlich",
+        "delayed" => "Verspätet",
+        "cancelled" => "Fiel aus",
+        "replaced" => "Ersetzt (SEV)",
+        other => other,
     }
 }
 
@@ -385,9 +569,9 @@ pub fn data(input: &ReportInput) -> Value {
             "entries": input.positives,
             "note": note(input.positives.len(), input.positives_total, "Lichtblicken mit Text"),
         },
-        "comments": {
-            "entries": input.comments,
-            "note": note(input.comments.len(), input.comments_total, "Kommentaren"),
+        "problems": {
+            "entries": input.problems,
+            "note": note(input.problems.len(), input.problems_total, "Problem-Storys"),
         },
     })
 }
