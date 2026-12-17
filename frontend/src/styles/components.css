@@ -198,9 +198,12 @@ main {
 
 .field {
   display: grid;
+  /* minmax(0, …): a wide control (iOS date/time) must not stretch the column. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin-bottom: 16px;
   align-content: start;
+  min-width: 0;
 }
 
 .field__label,
@@ -250,6 +253,14 @@ main {
 .input[type="date"] {
   font-variant-numeric: tabular-nums;
   min-width: 0;
+  /* iOS Safari ignores width: 100% for native date/time controls. */
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+}
+
+.input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .textarea {
@@ -269,6 +280,36 @@ main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 12px;
+}
+
+/* Side-by-side fields share label, hint, control and message rows, so the
+   controls line up even when only one field has a hint or a longer label. */
+@supports (grid-template-rows: subgrid) {
+  .row2 > .field {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .row2 > .field > .field__label {
+    grid-row: 1;
+    margin-bottom: 6px;
+  }
+
+  .row2 > .field > .field__hint {
+    grid-row: 2;
+    margin-bottom: 6px;
+  }
+
+  .row2 > .field > :not(.field__label, .field__hint, .field__error, .counter) {
+    grid-row: 3;
+  }
+
+  .row2 > .field > .field__error,
+  .row2 > .field > .counter {
+    grid-row: 4;
+    margin-top: 6px;
+  }
 }
 
 @media (max-width: 359px) {
