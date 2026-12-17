@@ -235,6 +235,10 @@ export const en: Messages = {
     report: "Download PDF report",
     reportHint: "With the same filters. With many stories this can take a few seconds.",
     reportGerman: "The report is in German.",
+    exportCsv: "Raw data (CSV)",
+    exportJson: "Raw data (JSON)",
+    exportHint:
+      "Raw data: all stories with the same filters, uncut and with every detail. CSV for spreadsheets, JSON for your own analysis.",
     empty: "There are no stories for this selection yet.",
     figures: "Key figures",
     problems: "Problems",

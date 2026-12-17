@@ -106,6 +106,7 @@ pub fn default_rate_limits() -> Vec<(Action, Rule)> {
         (Action::Admin, Rule::per_window(30, 10, Duration::from_secs(600))),
         (Action::Search, Rule::per_window(120, 30, Duration::from_secs(60))),
         (Action::Report, Rule::per_window(10, 3, Duration::from_secs(600))),
+        (Action::Export, Rule::per_window(20, 5, Duration::from_secs(600))),
     ]
 }
 

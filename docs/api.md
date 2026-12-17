@@ -125,7 +125,7 @@ Response `{ "items": [Story], "next_cursor": "…" | null, "total": 123 }`, newe
 `total` is only on the first page (no `cursor`). Search and filters are rate-limited
 like `/api/places`.
 
-**Filters** (shared by `/api/stories`, `/api/stats` and `/api/report.pdf`, V2):
+**Filters** (shared by `/api/stories`, `/api/stats`, `/api/report.pdf` and `/api/export.*`, V2):
 
 | Parameter | Meaning |
 |---|---|
@@ -226,6 +226,40 @@ see [plan/10-v2-features.md](plan/10-v2-features.md#v5-pdf-report)).
 - At most 2 renders run at a time; when busy for more than 8 s the answer is
   `429` with `Retry-After: 10`.
 - Cached per filter and data version for 10 min.
+
+### `GET /api/export.json` and `GET /api/export.csv`
+Raw data: all visible stories matching the filters (same parameters as `/api/stats`),
+uncut and without a cap, newest travel date first. Download with
+`Content-Disposition: attachment; filename="bahnstory-daten-YYYY-MM-DD.json|csv"`.
+Own rate limit (default 20 per 10 min, burst 5). Hidden stories, edit tokens, flags and
+internal columns (search text, filter keys) are never exported.
+
+**JSON** (`application/json`), lossless:
+
+```json
+{
+  "source": "bahnstory",
+  "note": "Selbst gemeldet, nicht überprüft.",
+  "generated_at": "2026-12-17T10:00:00.000Z",
+  "filter": { "from": null, "to": null, "place": "Bonn", "line": null },
+  "count": 123,
+  "stories": [Story]
+}
+```
+
+**CSV** (`text/csv; charset=utf-8`), one row per story, for spreadsheets:
+
+- UTF-8 with BOM, separator `;`, fields quoted as needed (RFC 4180 otherwise), so that
+  Excel and LibreOffice with German settings open it directly.
+- Columns: the flat `Story` fields with the same names and raw values (enum keys,
+  minutes, cents, `HH:MM`, ISO dates); empty cell = `null`.
+- Lists (`reasons`, `alternatives`, `tags`) are joined with `|`.
+- Details become `planned_start`, `planned_end`, `planned_legs`, `actual_start`,
+  `actual_end`, `actual_legs`; legs are one readable cell each, e.g.
+  `regional RE 5: Köln Hbf 07:58 → Bonn Hbf 08:20 [cancelled] | walk: Bonn Hbf → Uni`.
+  Use the JSON export for the exact structure.
+- Text cells starting with `=`, `+`, `-`, `@`, tab or CR get a leading `'` so that
+  spreadsheets do not run them as formulas (CSV injection).
 
 ### `GET /api/places?q=koel`
 Up to 8 suggestions, rate-limited like search.

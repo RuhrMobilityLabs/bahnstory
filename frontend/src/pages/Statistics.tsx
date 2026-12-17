@@ -1,4 +1,4 @@
-// /statistik – statistics with filters and the PDF report download (V3, V5).
+// /statistik – statistics with filters, the PDF report and the raw data export (V3, V5).
 
 import { Download } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
@@ -45,12 +45,21 @@ export function Statistics() {
         </div>
         <FilterFields filter={filter} onChange={setFilter} idPrefix="sf" />
         <div className="report-link">
-          <a className="btn btn--primary" href={api.reportUrl(filter)} download>
-            <Download size={20} aria-hidden="true" /> {t.stats.report}
-          </a>
+          <div className="report-link__actions">
+            <a className="btn btn--primary" href={api.reportUrl(filter)} download>
+              <Download size={20} aria-hidden="true" /> {t.stats.report}
+            </a>
+            <a className="btn" href={api.exportUrl("csv", filter)} download>
+              <Download size={20} aria-hidden="true" /> {t.stats.exportCsv}
+            </a>
+            <a className="btn" href={api.exportUrl("json", filter)} download>
+              <Download size={20} aria-hidden="true" /> {t.stats.exportJson}
+            </a>
+          </div>
           <p className="small muted">
             {t.stats.reportHint} {t.stats.reportGerman}
           </p>
+          <p className="small muted">{t.stats.exportHint}</p>
         </div>
       </section>
 

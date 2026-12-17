@@ -5,12 +5,12 @@ can tell what went wrong (or right) on a bus or train trip: planned vs. actual t
 time, optionally door to door with every leg and wait, what happened, what they used
 instead, whether it cost more and whether it was refunded. All stories are public,
 searchable, filterable by period, place and line, summarised in statistics and available
-as a PDF report.
+as a PDF report and as raw data (CSV, JSON).
 
 - No registration, no cookies, no tracking, no external services or CDNs at runtime
 - Self-hosted, accessible proof-of-work captcha (no puzzles)
 - React + TypeScript frontend, Rust (Axum, SQLite) backend, Traefik, Docker
-- PDF report rendered on the server with embedded Typst
+- PDF report rendered on the server with embedded Typst; raw data export as CSV and JSON
 - German and English UI, WCAG 2.2 AA target, light and dark mode
 - Built for thousands of stories: paged lists, FTS5 search, cached statistics
 

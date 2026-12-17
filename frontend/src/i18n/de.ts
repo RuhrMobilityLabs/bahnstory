@@ -237,6 +237,10 @@ export const de = {
     report: "PDF-Bericht herunterladen",
     reportHint: "Mit denselben Filtern. Bei vielen Storys kann das einige Sekunden dauern.",
     reportGerman: "",
+    exportCsv: "Rohdaten (CSV)",
+    exportJson: "Rohdaten (JSON)",
+    exportHint:
+      "Rohdaten: alle Storys mit denselben Filtern, ungekürzt und mit allen Angaben. CSV für Tabellenkalkulationen, JSON für eigene Auswertungen.",
     empty: "Für diese Auswahl gibt es noch keine Storys.",
     figures: "Kennzahlen",
     problems: "Probleme",

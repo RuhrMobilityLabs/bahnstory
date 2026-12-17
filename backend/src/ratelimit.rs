@@ -18,6 +18,7 @@ pub enum Action {
     Admin,
     Search,
     Report,
+    Export,
 }
 
 #[derive(Debug, Clone, Copy)]

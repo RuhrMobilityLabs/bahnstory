@@ -75,6 +75,8 @@ export const api = {
   places: (q: string) => request<string[]>("GET", `/places?q=${encodeURIComponent(q)}`),
   /** URL of the PDF report (a plain download link). */
   reportUrl: (filter: Filter = {}) => `/api/report.pdf${filterQuery(filter)}`,
+  /** URL of the raw data export (all matching stories, uncut). */
+  exportUrl: (format: "csv" | "json", filter: Filter = {}) => `/api/export.${format}${filterQuery(filter)}`,
 
   list(params: Filter & { kind?: Kind | ""; q?: string; cursor?: string | null; limit?: number }) {
     const { kind, q, cursor, limit, ...filter } = params;

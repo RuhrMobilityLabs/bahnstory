@@ -25,7 +25,7 @@ All settings are environment variables. In the Compose setup put them into `.env
 Rate limits are compiled-in defaults (see
 [plan/06](plan/06-security-and-privacy.md#rate-limits-defaults-per-client-ip)); change them in
 `backend/src/config.rs` (`default_rate_limits`). The PDF report has its own limit (10 per
-10 minutes, burst 3).
+10 minutes, burst 3), and so has the raw data export (20 per 10 minutes, burst 5).
 
 Subcommands of the binary: `healthcheck` (used by the container) and
 `import-stops <stops.txt>` (see [operations.md](operations.md#stop-database)).

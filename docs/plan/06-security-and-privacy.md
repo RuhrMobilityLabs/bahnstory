@@ -53,6 +53,8 @@ The worker uses a small pure-JS SHA-256 so it also works where `crypto.subtle` i
 | Search (`q` set) | 120 / min, burst 30 | `LIKE` scans are the most expensive read |
 | Challenge | 60 / 10 min, burst 20 | Cheap; one per form plus one prefetched after each submit |
 | Admin | 30 / 10 min | |
+| PDF report | 10 / 10 min, burst 3 | Plus at most 2 renders in parallel |
+| Raw data export (CSV/JSON) | 20 / 10 min, burst 5 | Reads all matching stories |
 | All `/api` | Traefik: 20 req/s average, burst 50 | Edge protection |
 
 Client IP = TCP peer, or – when `BAHNSTORY_TRUST_PROXY=true` (set in Compose, where

@@ -50,6 +50,7 @@ fn base_config(dir: &std::path::Path) -> Config {
             Action::Admin,
             Action::Search,
             Action::Report,
+            Action::Export,
         ]
         .into_iter()
         .map(|a| (a, Rule::unlimited()))
@@ -503,6 +504,60 @@ async fn pdf_report() {
     }
     let response = app.call(Method::GET, "/api/report.pdf?to=2020-13-01", None, &[]).await;
     assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[tokio::test]
+async fn raw_data_export() {
+    let app = setup().await;
+    let mut story = problem();
+    story["comment"] = json!("=HYPERLINK(\"http://example.invalid\")\nZweite Zeile; mit Semikolon");
+    story["details"] = json!({
+        "planned": { "start": "07:40", "legs": [
+            { "mode": "regional", "line": "RE 5", "from": "Köln Hbf", "departure": "07:58", "to": "Bonn Hbf", "arrival": "08:20", "status": "cancelled" }
+        ]},
+        "actual": { "legs": [] }
+    });
+    let (id, _) = app.create(story, "198.51.100.23").await;
+    app.create(positive(), "198.51.100.23").await;
+
+    // JSON: lossless API objects plus metadata
+    let response = app.call(Method::GET, "/api/export.json", None, &[]).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "application/json");
+    assert!(response.headers()[header::CONTENT_DISPOSITION].to_str().unwrap().contains("bahnstory-daten-"));
+    let body: Value = serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap();
+    assert_eq!(body["count"], 2);
+    let (_, single) = app.json(Method::GET, &format!("/api/stories/{id}"), None, &[]).await;
+    let exported = body["stories"].as_array().unwrap().iter().find(|s| s["id"] == json!(id)).unwrap();
+    assert_eq!(exported, &single, "same object as the API");
+    assert!(exported.get("edit_token_hash").is_none() && exported.get("search_text").is_none());
+
+    // filters apply
+    let (_, body) = app.json(Method::GET, "/api/export.json?place=Hamburg", None, &[]).await;
+    assert_eq!(body["count"], 1);
+    assert_eq!(body["filter"]["place"], "Hamburg");
+
+    // CSV: BOM, semicolons, one row per story, formula guard, readable legs
+    let response = app.call(Method::GET, "/api/export.csv", None, &[]).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "text/csv; charset=utf-8");
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    assert!(bytes.starts_with("\u{feff}id;kind;".as_bytes()));
+    let mut reader = csv::ReaderBuilder::new().delimiter(b';').from_reader(&bytes[3..]);
+    let headers = reader.headers().unwrap().clone();
+    let rows: Vec<csv::StringRecord> = reader.records().map(Result::unwrap).collect();
+    assert_eq!(rows.len(), 2);
+    let col = |row: &csv::StringRecord, name: &str| row[headers.iter().position(|h| h == name).unwrap()].to_owned();
+    let row = rows.iter().find(|r| col(r, "id") == id).unwrap();
+    assert!(col(row, "comment").starts_with("'=HYPERLINK"));
+    assert!(col(row, "comment").ends_with("Zweite Zeile; mit Semikolon"));
+    assert_eq!(col(row, "reasons"), "delay|missed_connection");
+    assert_eq!(col(row, "cost_amount_cents"), "1250");
+    assert_eq!(col(row, "planned_start"), "07:40");
+    assert_eq!(col(row, "planned_legs"), "regional RE 5: Köln Hbf 07:58 → Bonn Hbf 08:20 [cancelled]");
+
+    let (status, _) = app.json(Method::GET, "/api/export.csv?from=2026-02-30", None, &[]).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
 }
 
 #[tokio::test]

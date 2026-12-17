@@ -1,6 +1,7 @@
 //! API routes, mounted under `/api`. Reference: docs/api.md.
 
 mod admin;
+mod export;
 mod meta;
 mod places;
 mod stats;
@@ -26,6 +27,8 @@ pub fn api() -> Router<AppState> {
         .route("/stories/{id}/refund", patch(stories::set_refund))
         .route("/stories/{id}/token-check", post(stories::check_token))
         .route("/report.pdf", get(stats::report))
+        .route("/export.json", get(export::json))
+        .route("/export.csv", get(export::csv))
         .route("/stats", get(stats::stats))
         .route("/places", get(places::suggest))
         .route("/admin/stories", get(admin::list))

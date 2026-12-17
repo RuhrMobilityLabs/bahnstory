@@ -17,6 +17,7 @@ Threat model and rationale: [plan/06-security-and-privacy.md](plan/06-security-a
 | Headers | CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP/CORP; HSTS at Traefik | `security.rs`, `traefik/dynamic.yml` |
 | Resources | 32 KiB body limit, 15 s request timeout, page size ≤ 50, search ≤ 100 chars / 5 words, details ≤ 8 legs per section | `lib.rs`, `routes/stories.rs`, `validate.rs` |
 | PDF report | Own rate limit (10/10 min, burst 3), at most 2 renders in parallel (semaphore, 8 s wait, then `429`), rendering in a blocking thread, cached per filter and data version; Typst has no file or network access beyond the embedded template, fonts and data | `routes/stats.rs`, `report/pdf.rs` |
+| Raw data export | Own rate limit (20/10 min, burst 5); only public story fields of visible stories (no tokens, flags, hidden stories); CSV cells that start like a formula are prefixed with `'` | `routes/export.rs` |
 | Search and filters | FTS5 trigram index with quoted phrases (no FTS query syntax from users); filters and stats with filters rate-limited like search | `routes/stories.rs`, `filter.rs` |
 | Edit link export | Token only in the URL fragment (never sent to the server or in referrers), removed from the address bar after import, checked via a rate-limited endpoint | `pages/Takeover.tsx`, `routes/stories.rs` |
 | Moderation UI | Separate chunk, `noindex`, token only in `sessionStorage`, all actions via the bearer-token admin API | `pages/Admin.tsx`, `routes/admin.rs` |

@@ -84,6 +84,13 @@ report with the selected filters on the server. Notes:
 - Each report states its period and that the data is self-reported. Downloaded PDFs are
   copies: stories deleted later remain in them.
 
+## Raw data export
+
+`/api/export.csv` and `/api/export.json` (buttons "Rohdaten (CSV)" and "Rohdaten (JSON)"
+on `/statistik`) return all visible stories matching the selected filters, uncut and
+without a cap. They are built per request (no cache) and have their own rate limit.
+Format: [api.md](api.md#get-apiexportjson-and-get-apiexportcsv).
+
 ## Backups
 
 All state is the SQLite file in the volume `bahnstory-data` (plus `-wal`/`-shm` files while

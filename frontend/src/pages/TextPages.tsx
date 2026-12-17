@@ -108,11 +108,12 @@ export function Privacy() {
         </li>
       </ul>
 
-      <h2>Statistik und PDF-Bericht</h2>
+      <h2>Statistik, PDF-Bericht und Rohdaten</h2>
       <p>
         Die Statistik und der PDF-Bericht werden aus den öffentlichen Storys berechnet. Der Bericht enthält die Problem-Storys mit
-        allen Angaben und vollständigem Kommentar, Lichtblicke in gekürzter Form. Wer einen Bericht herunterlädt, behält diese Kopie
-        auch dann, wenn eine Story später gelöscht wird.
+        allen Angaben und vollständigem Kommentar, Lichtblicke in gekürzter Form. Der Rohdaten-Export (CSV oder JSON) enthält alle
+        öffentlichen Angaben der Storys ungekürzt, aber keine Bearbeitungsschlüssel, Beanstandungen oder ausgeblendeten Storys. Wer
+        einen Bericht oder Rohdaten herunterlädt, behält diese Kopie auch dann, wenn eine Story später gelöscht wird.
       </p>
 
       <h2>Speicher auf deinem Gerät</h2>
