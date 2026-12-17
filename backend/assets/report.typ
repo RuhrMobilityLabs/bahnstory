@@ -186,6 +186,18 @@
 
 = Einleitung
 
+Zugausfälle, verspätete Verbindungen und verpasste Anschlüsse prägen den Alltag vieler Bahnreisender. Offizielle
+Statistiken der Verkehrsunternehmen messen zwar einzelne Zugfahrten und definierte Pünktlichkeitsschwellen, sie bilden
+jedoch nicht ab, wie stark Störungen den tatsächlichen Reiseverlauf von Tür zu Tür verändern. Auf bahnstory halten
+Nutzerinnen und Nutzer daher problematische Bahnfahrten fest und stellen den geplanten Ablauf der tatsächlichen Reise
+gegenüber. Neben der ursprünglich vorgesehenen Verbindung, den aufgetretenen Problemen und der tatsächlich genutzten
+Route werden insbesondere die geplanten und tatsächlichen Start- und Zielzeiten erfasst. Daraus lässt sich die reale
+Tür-zu-Tür-Reisezeit berechnen und sichtbar machen, wo im Alltag zusätzliche Zeit verloren geht – sei es durch
+Wartezeiten am Startbahnhof, weil Reisende planmäßig losgegangen sind, durch verpasste Anschlüsse mit längeren
+Umsteigezeiten oder durch notwendige Umwege auf Alternativverbindungen. Dieser PDF-Report bündelt alle gesammelten
+Erfahrungsberichte sowie die darauf aufbauenden Statistiken und Diagramme, um die erlebten Reisezeiten transparent
+darzustellen und die Perspektive der Fahrgäste nachvollziehbar abzubilden.
+
 #for p in data.intro [#p #parbreak()]
 
 == So wird gerechnet

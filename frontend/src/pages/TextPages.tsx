@@ -177,6 +177,22 @@ function InfoDe() {
         Ziel kam – und was es gekostet hat. Und weil nicht alles schlecht ist, auch die Lichtblicke.
       </p>
 
+      <h2>Warum bahnstory?</h2>
+      <p>
+        Zugausfälle, verspätete Verbindungen und verpasste Anschlüsse prägen den Alltag vieler Bahnreisender. Offizielle Statistiken der
+        Verkehrsunternehmen messen zwar einzelne Zugfahrten und definierte Pünktlichkeitsschwellen, sie bilden jedoch nicht ab, wie stark
+        Störungen den tatsächlichen Reiseverlauf von Tür zu Tür verändern. Auf bahnstory halten Nutzerinnen und Nutzer daher
+        problematische Bahnfahrten fest und stellen den geplanten Ablauf der tatsächlichen Reise gegenüber.
+      </p>
+      <p>
+        Neben der ursprünglich vorgesehenen Verbindung, den aufgetretenen Problemen und der tatsächlich genutzten Route werden insbesondere
+        die geplanten und tatsächlichen Start- und Zielzeiten erfasst. Daraus lässt sich die reale Tür-zu-Tür-Reisezeit berechnen und
+        sichtbar machen, wo im Alltag zusätzliche Zeit verloren geht – sei es durch Wartezeiten am Startbahnhof, weil Reisende planmäßig
+        losgegangen sind, durch verpasste Anschlüsse mit längeren Umsteigezeiten oder durch notwendige Umwege auf Alternativverbindungen.
+        Die <Link to="/statistik">Statistik und der PDF-Bericht</Link> bündeln alle gesammelten Erfahrungsberichte, um die erlebten
+        Reisezeiten transparent darzustellen und die Perspektive der Fahrgäste nachvollziehbar abzubilden.
+      </p>
+
       <h2>Ohne Anmeldung</h2>
       <p>
         Alle können Storys lesen und schreiben. Nach dem Veröffentlichen merkt sich dein Browser einen geheimen Schlüssel, mit dem du
@@ -240,6 +256,22 @@ function InfoEn() {
       <p className="lede">
         bahnstory collects experiences with buses and trains from the travellers’ point of view: what was planned, what happened, how
         people still got there – and what it cost. And because not everything is bad, the bright spots too.
+      </p>
+
+      <h2>Why bahnstory?</h2>
+      <p>
+        Cancelled trains, delayed connections and missed transfers are part of everyday life for many rail travellers. Official
+        statistics of the transport companies measure individual train runs against fixed punctuality thresholds, but they do not show
+        how much disruptions change the actual journey from door to door. On bahnstory, travellers therefore record problematic journeys
+        and compare the planned course of the trip with what really happened.
+      </p>
+      <p>
+        Besides the originally planned connection, the problems that occurred and the route actually taken, bahnstory records above all
+        the planned and actual start and arrival times. From these, the real door-to-door travel time can be calculated, showing where
+        time is lost in everyday travel – whether waiting at the starting station after leaving home as planned, through missed
+        connections with longer transfer times, or through detours on alternative connections. The{" "}
+        <Link to="/statistik">statistics and the PDF report</Link> bring all collected reports together to make the experienced travel
+        times transparent and to show the passengers’ perspective.
       </p>
 
       <h2>No sign-up</h2>
