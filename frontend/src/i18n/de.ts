@@ -233,6 +233,7 @@ export const de = {
   stats: {
     title: "Statistik & Bericht",
     lede: "Alle Zahlen beruhen auf den Storys, die Reisende hier eingetragen haben. Sie sind nicht repräsentativ und nicht überprüft.",
+    bias: "Wer hier schreibt, hatte meist Ärger und fährt oft oder gern Bahn; reibungslose Fahrten fehlen fast ganz. Die Zahlen zeigen daher, wie Störungen verlaufen, nicht wie oft sie vorkommen. Bei wenigen Storys pro Ort oder Linie entscheidet der Zufall.",
     loading: "Lade Statistik …",
     report: "PDF-Bericht herunterladen",
     reportHint: "Mit denselben Filtern. Bei vielen Storys kann das einige Sekunden dauern.",

@@ -231,6 +231,7 @@ export const en: Messages = {
   stats: {
     title: "Statistics & report",
     lede: "All figures are based on the stories travellers entered here. They are neither representative nor verified.",
+    bias: "People who write here mostly had trouble and travel by train often or gladly; smooth journeys are barely included. So the figures show how disruptions unfold, not how often they happen. With few stories per place or line, results are largely chance.",
     loading: "Loading statistics …",
     report: "Download PDF report",
     reportHint: "With the same filters. With many stories this can take a few seconds.",

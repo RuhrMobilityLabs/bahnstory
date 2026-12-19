@@ -54,6 +54,7 @@ export function Imprint() {
       <h1 ref={heading} tabIndex={-1}>
         Impressum
       </h1>
+      <p>bahnstory ist ein privates, nicht kommerzielles Hobbyprojekt.</p>
       <h2>Betreiber und Kontakt</h2>
       {operator && operator.name ? <OperatorBlock operator={operator} /> : config ? <MissingOperator /> : <p>Lade …</p>}
       <h2>Kontaktstelle nach Art. 11 und 12 DSA</h2>
@@ -114,6 +115,11 @@ export function Privacy() {
         allen Angaben und vollständigem Kommentar, Lichtblicke in gekürzter Form. Der Rohdaten-Export (CSV oder JSON) enthält alle
         öffentlichen Angaben der Storys ungekürzt, aber keine Bearbeitungsschlüssel, Beanstandungen oder ausgeblendeten Storys. Wer
         einen Bericht oder Rohdaten herunterlädt, behält diese Kopie auch dann, wenn eine Story später gelöscht wird.
+      </p>
+      <p>
+        bahnstory ist ein privates Hobbyprojekt. Die öffentlichen Storys können zu einem Datensatz zusammengefasst und weitergegeben
+        werden, zum Beispiel für ein Forschungsprojekt oder an Verkehrsunternehmen, Aufgabenträger und die Politik. Weitergegeben werden
+        nur die öffentlichen Angaben der Storys, wie sie auch im Rohdaten-Export stehen.
       </p>
 
       <h2>Speicher auf deinem Gerät</h2>
@@ -192,6 +198,10 @@ function InfoDe() {
         losgegangen sind, durch verpasste Anschlüsse mit längeren Umsteigezeiten oder durch notwendige Umwege auf Alternativverbindungen.
         Die <Link to="/statistik">Statistik und der PDF-Bericht</Link> bündeln alle gesammelten Erfahrungsberichte, um die erlebten
         Reisezeiten transparent darzustellen und die Perspektive der Fahrgäste nachvollziehbar abzubilden.
+      </p>
+      <p>
+        bahnstory ist ein privates Hobbyprojekt. Ziel ist, ein Gefühl dafür zu bekommen, wie viele Probleme es auf Bahnreisen gibt, und
+        vielleicht einen Datensatz für die Forschung aufzubauen.
       </p>
 
       <h2>Ohne Anmeldung</h2>
@@ -273,6 +283,10 @@ function InfoEn() {
         connections with longer transfer times, or through detours on alternative connections. The{" "}
         <Link to="/statistik">statistics and the PDF report</Link> bring all collected reports together to make the experienced travel
         times transparent and to show the passengers’ perspective.
+      </p>
+      <p>
+        bahnstory is a private hobby project. The goal is to get a feeling for how many problems there are on rail journeys, and maybe
+        to build a dataset for research.
       </p>
 
       <h2>No sign-up</h2>

@@ -33,6 +33,7 @@ export function Statistics() {
         {t.stats.title}
       </h1>
       <p className="lede">{t.stats.lede}</p>
+      <p className="small muted">{t.stats.bias}</p>
 
       <section className="panel filter-panel" aria-labelledby="filter-title" style={{ marginTop: 16 }}>
         <div className="filter-panel__head">

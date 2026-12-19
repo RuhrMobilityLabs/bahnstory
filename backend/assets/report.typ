@@ -200,6 +200,14 @@ darzustellen und die Perspektive der Fahrgäste nachvollziehbar abzubilden.
 
 #for p in data.intro [#p #parbreak()]
 
+== Aussagekraft
+
+bahnstory ist ein privates Hobbyprojekt. Es soll einen Eindruck geben, wie viele Probleme es auf Bahnreisen gibt, und vielleicht einen
+Datensatz für die Forschung aufbauen. Die Zahlen sind nicht repräsentativ: Wer hier schreibt, hatte meist Ärger und
+fährt oft oder gern Bahn; reibungslose Fahrten fehlen fast ganz. Der Bericht zeigt daher, wie Störungen verlaufen, nicht
+wie oft sie vorkommen. Die Angaben sind aus dem Gedächtnis berichtet und nicht überprüft; bei wenigen Storys pro Ort oder
+Linie entscheidet der Zufall.
+
 == So wird gerechnet
 
 #set list(marker: text(fill: signal)[•], spacing: 5pt)
